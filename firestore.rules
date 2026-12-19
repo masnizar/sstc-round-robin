@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The club PIN lives in config/secret { pin: "...." }. Nobody can read or change it from the page.
+    match /config/{doc} {
+      allow read, write: if false;
+    }
+
+    // A phone unlocks once by writing the right PIN under its own anonymous id.
+    match /unlock/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.pin == get(/databases/$(database)/documents/config/secret).data.pin;
+      allow update, delete: if false;
+    }
+
+    // Results: everyone can read; only unlocked phones can write.
+    match /matches/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/unlock/$(request.auth.uid))
+        && id.matches('^[AB]_[0-9]+_[0-9]+$')
+        && request.resource.data.keys().hasOnly(['id', 'g', 'a', 'b', 's1', 's2', 'tb', 'at'])
+        && request.resource.data.id == id
+        && request.resource.data.s1 is number && request.resource.data.s2 is number
+        && request.resource.data.s1 >= 0 && request.resource.data.s1 <= 9
+        && request.resource.data.s2 >= 0 && request.resource.data.s2 <= 9
+        && request.resource.data.s1 != request.resource.data.s2
+        && request.resource.data.tb is bool;
+      allow delete: if request.auth != null
+        && exists(/databases/$(database)/documents/unlock/$(request.auth.uid));
+    }
+  }
+}

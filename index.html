@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSTC singles round robin</title>
+<meta name="claude:search" content="Live score sheet for a tennis club singles round-robin with two age groups. Tap a cell in the head-to-head grid to enter a match score; points, game difference and ranking update automatically for everyone. Styled like a clubhouse noticeboard: kraft board, white copy-paper sheets and one fluorescent ball-yellow sheet naming the group leader, like a league table or tournament draw sheet.">
+<meta name="description" content="Live results grid and standings for the SSTC singles round robin, Group A (64 and under) and Group B (65 and over).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<script src="firebase-config.js"></script>
+<style>
+/* Hallmark · shape: app screen · genre: playful · theme: Paste-up (deal 2/3, seed tennis-club-community-singles-3666·072b7971·2026-12-19·r0) · redesign: full
+ * nav: kept (group tabs, no shell) · signature: the fluorescent leader sheet pinned to the clubhouse board · states: loading, empty, error, full, offline · pasteup: kraft (light), black wall (dark)
+ * axes: mid/display-condensed/chromatic-yellow · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the results grid is wide for ten players; it scrolls inside its own sheet with a sticky name column */
+
+/* tokens (Paste-up, app scale) */
+:root {
+  color-scheme: light dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.44rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem; --text-poster: 4.5rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --color-error: oklch(48% 0.19 27);
+  --container: 1240px; --gutter: 40px; --gap-columns: 32px;
+  --z-raised: 10; --z-modal: 400;
+  --color-paper: oklch(73% 0.068 70); --color-paper-2: oklch(66% 0.072 68); --color-paper-3: oklch(97% 0.008 90);
+  --color-ink: oklch(17% 0.01 60); --color-ink-2: oklch(24% 0.014 60); --color-muted: oklch(40% 0.026 62);
+  --color-rule: oklch(50% 0.055 68); --color-rule-2: oklch(84% 0.012 85); --color-loss: oklch(93% 0.01 85);
+  --color-accent: oklch(93% 0.2 112); --color-accent-ink: oklch(17% 0.01 60); --color-focus: oklch(17% 0.01 60);
+  --color-board: var(--color-paper); --color-board-ink: var(--color-ink); --color-offset: var(--color-ink); --color-scrim: oklch(17% 0.01 60 / 0.55);
+  --font-display: "League Gothic", Impact, sans-serif; --font-body: "Newsreader", Georgia, serif;
+  --radius-card: 0; --rule-hair: 1px;
+  --shadow-card: 0 1px 0 oklch(18% 0.01 60 / 0.2), 0 4px 10px oklch(18% 0.01 60 / 0.12);
+  --shadow-sheet: 0 14px 30px oklch(18% 0.01 60 / 0.26), 0 2px 4px oklch(18% 0.01 60 / 0.14);
+  --tracking-display: 0.01em;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; --color-board: oklch(21% 0.012 60); --color-board-ink: oklch(94% 0.012 90); --color-offset: oklch(73% 0.068 70); --color-focus: oklch(94% 0.012 90); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) { --color-board: oklch(21% 0.012 60); --color-board-ink: oklch(94% 0.012 90); --color-offset: oklch(73% 0.068 70); --color-focus: oklch(94% 0.012 90); }
+}
+
+/* base */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-rule) var(--color-board); }
+input, select { caret-color: var(--color-ink); }
+body { margin: 0; background: var(--color-board); color: var(--color-board-ink); font: 400 var(--text-lg)/1.5 var(--font-body); -webkit-font-smoothing: antialiased; }
+::selection { background: color-mix(in oklab, var(--color-accent) 70%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+h1, h2 { margin: 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { font-size: var(--text-poster); line-height: 0.92; max-width: 12ch; }
+h2 { font-size: var(--text-3xl); line-height: 1; }
+p { margin: 0; text-wrap: pretty; }
+[hidden] { display: none !important; }
+button, input { font: inherit; }
+.wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.scroll { overflow-x: auto; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* board texture */
+.fibre { position: relative; isolation: isolate; }
+.fibre::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.5; mix-blend-mode: multiply; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.03' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.45 0 0 0 0 0.3 0 0 0 0.28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"); }
+:root[data-theme=dark] .fibre::before { opacity: 0.35; mix-blend-mode: screen; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .fibre::before { opacity: 0.35; mix-blend-mode: screen; } }
+
+/* sheets */
+.sheet { background: var(--color-paper-3); color: var(--color-ink); box-shadow: var(--shadow-sheet); border-radius: var(--radius-card); }
+.sheet--fluoro { background: var(--color-accent); color: var(--color-accent-ink); }
+
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 44px; border: 0; border-radius: 0; padding: var(--space-sm) var(--space-md);
+  font: 500 15px/1.2 var(--font-body); color: var(--color-ink); background: var(--color-paper-3); white-space: nowrap; cursor: pointer;
+  box-shadow: 4px 4px 0 var(--color-offset); transition: translate var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
+.btn:hover { translate: 1px 1px; box-shadow: 3px 3px 0 var(--color-offset); }
+.btn:active { translate: 4px 4px; box-shadow: none; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; translate: none; }
+.btn--primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn--quiet { background: transparent; box-shadow: none; color: var(--color-error); text-decoration: underline; text-underline-offset: 0.16em; padding-inline: 0; }
+.btn--quiet:hover, .btn--quiet:active { translate: none; box-shadow: none; text-decoration-thickness: 2px; }
+
+/* board head */
+.head { padding-block: var(--space-xl) var(--space-2xl); }
+.head .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl) var(--gap-columns); align-items: center; }
+.when { margin-top: var(--space-md); max-width: 40ch; }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-lg); }
+.tabs button { flex-direction: column; align-items: flex-start; gap: 0; padding: var(--space-xs) var(--space-md); min-width: 9.5rem; }
+.tabs button strong { font: 400 var(--text-2xl)/1 var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); }
+.tabs button span { font-size: var(--text-sm); }
+.tabs button[aria-selected=true] { background: var(--color-ink); color: var(--color-paper-3); }
+
+.lead-sheet { padding: var(--space-lg); rotate: 1.5deg; justify-self: end; width: min(100%, 26rem); }
+.lead-sheet p { font-weight: 500; }
+.lead-name { font: 400 var(--text-poster)/0.92 var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); margin: var(--space-xs) 0; overflow-wrap: break-word; }
+.lead-pts { display: flex; align-items: baseline; gap: var(--space-xs); border-top: 2px solid var(--color-ink); padding-top: var(--space-sm); margin-top: var(--space-sm); }
+.lead-pts b { font: 400 var(--text-3xl)/1 var(--font-display); }
+
+.prog { display: grid; gap: var(--space-xs); margin-top: var(--space-lg); max-width: 34rem; }
+.prog-bar { height: 10px; background: color-mix(in oklab, var(--color-board-ink) 18%, transparent); }
+.prog-bar i { display: block; height: 100%; width: 100%; background: var(--color-board-ink); transform-origin: left; transform: scaleX(0); transition: transform var(--dur-short) var(--ease-out); }
+
+.note { margin-top: var(--space-md); padding: var(--space-sm) var(--space-md); background: var(--color-paper-3); color: var(--color-ink); box-shadow: var(--shadow-card); font-size: var(--text-md); max-width: 46rem; }
+.note:empty { display: none; }
+
+/* main */
+main { padding-bottom: var(--space-2xl); }
+.block { margin-top: var(--space-2xl); }
+.block > h2 { margin-bottom: var(--space-xs); }
+.hint { font-size: var(--text-md); margin-bottom: var(--space-md); max-width: 60ch; }
+
+/* standings */
+.std-sheet { padding: var(--space-xs) var(--space-lg) var(--space-lg); }
+table { border-collapse: collapse; }
+.std { width: 100%; }
+.std th, .std td { padding: var(--space-sm) var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule-2); text-align: right; white-space: nowrap; }
+.std thead th { font: 500 var(--text-sm)/1.2 var(--font-body); color: var(--color-muted); border-bottom: 2px solid var(--color-ink); }
+.std th:nth-child(2), .std td:nth-child(2) { text-align: left; width: 100%; }
+.std td:first-child, .std th:first-child { text-align: left; width: 3.5rem; }
+.std td:first-child { font: 400 var(--text-2xl)/1 var(--font-display); }
+.std td:nth-child(2) { font-weight: 600; }
+.std td.pts { font: 400 var(--text-2xl)/1 var(--font-display); }
+.std tbody tr:last-child td { border-bottom: 0; }
+.std-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-top: var(--space-lg); }
+.std-acts span { font-size: var(--text-md); }
+
+/* grid */
+.grid-sheet { padding: var(--space-md); }
+.grid th, .grid td { border: var(--rule-hair) solid var(--color-rule-2); text-align: center; padding: 0; }
+.grid thead th { font: 500 var(--text-xs)/1.15 var(--font-body); color: var(--color-muted); padding: var(--space-xs) var(--space-2xs); min-width: 4.25rem; vertical-align: bottom; }
+.grid thead th b { display: block; font: 400 var(--text-xl)/1 var(--font-display); color: var(--color-ink); }
+.grid tbody th { text-align: left; padding: var(--space-xs) var(--space-sm); white-space: nowrap; font-weight: 600; font-size: var(--text-md); position: sticky; left: 0; background: var(--color-paper-3); z-index: var(--z-raised); }
+.grid tbody th small { font: 400 var(--text-lg)/1 var(--font-display); margin-right: var(--space-xs); color: var(--color-muted); }
+.grid td.x { background: var(--color-ink-2); }
+.grid td button { all: unset; box-sizing: border-box; display: grid; place-content: center; width: 100%; min-height: 60px; padding: var(--space-2xs); cursor: pointer; line-height: 1.1; color: var(--color-ink); transition: background-color var(--dur-micro) var(--ease-out); }
+.grid td button:hover { background: color-mix(in oklab, var(--color-accent) 45%, transparent); }
+.grid td button:active { background: var(--color-accent); }
+.grid td button:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
+.grid td.l { background: var(--color-loss); }
+.grid .pt { font: 400 var(--text-2xl)/1 var(--font-display); }
+.grid td.l .pt { color: var(--color-muted); }
+.grid .sc { font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.grid .tb { font-size: 0.625rem; font-weight: 600; vertical-align: super; margin-left: 1px; }
+.grid .add { font: 400 var(--text-xl)/1 var(--font-display); color: var(--color-rule-2); }
+.grid td button:hover .add { color: var(--color-ink); }
+
+footer { padding-block: var(--space-lg) var(--space-2xl); font-size: var(--text-md); }
+footer p { max-width: 62ch; }
+
+/* dialog: the form as a sheet */
+dialog { border: 0; border-radius: 0; padding: var(--space-lg); width: min(26rem, calc(100% - 2 * var(--space-md))); background: var(--color-paper-3); color: var(--color-ink); box-shadow: 6px 6px 0 var(--color-ink); }
+dialog::backdrop { background: var(--color-scrim); }
+dialog h2 { font-size: var(--text-3xl); margin-bottom: var(--space-md); }
+.pl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule-2); }
+.pl label { font-weight: 600; }
+.step { display: flex; align-items: center; gap: var(--space-xs); }
+.step button { width: 44px; height: 44px; border: var(--rule-hair) solid var(--color-ink); border-radius: 0; background: var(--color-paper-3); color: var(--color-ink); font: 500 var(--text-xl)/1 var(--font-body); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.step button:hover { background: var(--color-loss); }
+.step button:active { background: var(--color-accent); }
+.step input { width: 3.5rem; height: 44px; text-align: center; font: 400 var(--text-3xl)/1 var(--font-display); border: var(--rule-hair) solid var(--color-ink); border-radius: 0; background: var(--color-paper-3); color: var(--color-ink); }
+.chk { display: flex; align-items: center; gap: var(--space-sm); margin-block: var(--space-md); min-height: 44px; font-size: var(--text-md); }
+.chk input { width: 22px; height: 22px; accent-color: var(--color-ink); }
+.err { color: var(--color-error); font-size: var(--text-md); min-height: 1.4em; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-md); justify-content: flex-end; align-items: center; margin-top: var(--space-sm); }
+.acts .btn--quiet { margin-right: auto; }
+
+/* club PIN and first load */
+.pinrow { display: grid; gap: var(--space-2xs); margin-bottom: var(--space-sm); }
+.pinrow label { font-weight: 600; font-size: var(--text-md); }
+.pinrow input { min-height: 48px; width: 100%; border: var(--rule-hair) solid var(--color-ink); border-radius: 0; background: var(--color-paper-3); color: var(--color-ink); font: 600 var(--text-lg)/1 var(--font-body); padding: 0 var(--space-sm); }
+.pinrow p { font-size: var(--text-sm); color: var(--color-muted); }
+.seed { margin-top: var(--space-md); }
+
+/* entering a score */
+.enter { margin-top: var(--space-lg); }
+.who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.who label { display: grid; gap: var(--space-2xs); font: 500 var(--text-sm)/1.2 var(--font-body); color: var(--color-muted); }
+.who select { min-height: 48px; width: 100%; border: var(--rule-hair) solid var(--color-ink); border-radius: 0; background: var(--color-paper-3); color: var(--color-ink); font: 600 var(--text-md)/1.2 var(--font-body); padding: 0 var(--space-xs); }
+.quick-l { font: 500 var(--text-sm)/1.2 var(--font-body); color: var(--color-muted); margin-top: var(--space-sm); }
+.quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-xs); }
+.quick button { min-height: 48px; border: var(--rule-hair) solid var(--color-ink); border-radius: 0; background: var(--color-paper-3); color: var(--color-ink); font: 400 var(--text-xl)/1 var(--font-display); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.quick button:hover { background: var(--color-loss); }
+.quick button:active, .quick button[aria-pressed=true] { background: var(--color-accent); }
+.quick small { display: block; font: 500 0.6875rem/1.1 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --text-poster: 3.5rem; }
+  .head .wrap { grid-template-columns: minmax(0, 1fr); }
+  .lead-sheet { justify-self: start; rotate: -1deg; }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --text-poster: 3rem; --text-3xl: 2rem; }
+  body { font-size: var(--text-md); }
+  .std-sheet { padding-inline: var(--space-sm); }
+  .std th, .std td { padding-inline: var(--space-2xs); font-size: var(--text-sm); }
+  .std .opt { display: none; }
+  .enter { position: fixed; left: var(--space-md); right: var(--space-md); bottom: calc(var(--space-md) + env(safe-area-inset-bottom)); z-index: var(--z-modal); margin: 0; width: auto; min-height: 56px; font-size: var(--text-lg); }
+  body { padding-bottom: var(--space-3xl); }
+  dialog { width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; padding: var(--space-md) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom)); box-shadow: 0 -6px 0 var(--color-ink); overflow-y: auto; }
+  dialog h2 { font-size: var(--text-2xl); }
+  .step button { width: 52px; height: 52px; }
+  .step input { height: 52px; }
+  .acts .btn { flex: 1 1 auto; min-height: 52px; }
+  .acts .btn--quiet { flex: 1 0 100%; order: 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="head fibre">
+  <div class="wrap">
+    <div>
+      <h1>SSTC singles round robin</h1>
+      <p class="when">19 December 2026 to 17 January 2027. A win earns 2 points, a loss none.</p>
+      <div class="tabs" role="tablist" aria-label="Group">
+        <button class="btn" role="tab" id="tA" data-g="A"><strong>Group A</strong><span>64 and under</span></button>
+        <button class="btn" role="tab" id="tB" data-g="B"><strong>Group B</strong><span>65 and over</span></button>
+      </div>
+      <button class="btn btn--primary enter" id="enter" type="button">Enter a score</button>
+      <div class="prog"><span id="ptxt" class="num"></span><div class="prog-bar" aria-hidden="true"><i id="pbar"></i></div></div>
+      <p class="note" id="note" role="status">Loading results…</p>
+      <button class="btn seed" id="seed" type="button" hidden>Load the 11 results from the paper sheets</button>
+    </div>
+    <aside class="sheet sheet--fluoro lead-sheet" aria-live="polite">
+      <p id="lgrp">Leading Group A</p>
+      <p class="lead-name" id="lname">No results yet</p>
+      <div class="lead-pts"><b id="lpts" class="num">0</b><span id="lrec">points</span></div>
+    </aside>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="block">
+    <h2>Standings</h2>
+    <div class="sheet std-sheet">
+      <div class="scroll"><table class="std"><thead><tr><th>Rank</th><th>Player</th><th>Played</th><th>Won</th><th>Lost</th><th class="opt">Games</th><th>+/−</th><th>Points</th></tr></thead><tbody id="std"></tbody></table></div>
+      <div class="std-acts"><button class="btn" id="copy">Copy for WhatsApp</button><span id="copied" aria-live="polite"></span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Results grid</h2>
+    <p class="hint">Read across a row for that player’s result against each opponent. Tap a cell to enter or change a score.</p>
+    <div class="sheet grid-sheet"><div class="scroll"><table class="grid" id="grid"></table></div></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Ranking order: points first, then wins among the tied players, then game difference (+/−), then games won. TB marks a match decided by tiebreak.</p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <form id="frm" method="dialog">
+    <h2 id="dt"></h2>
+    <div class="who"><label>Player<select id="p1"></select></label><label>Opponent<select id="p2"></select></label></div>
+    <div class="pl"><label for="s1" id="n1"></label><div class="step"><button type="button" data-t="s1" data-d="-1" aria-label="Fewer games">−</button><input id="s1" type="number" min="0" max="9" inputmode="numeric"><button type="button" data-t="s1" data-d="1" aria-label="More games">+</button></div></div>
+    <div class="pl"><label for="s2" id="n2"></label><div class="step"><button type="button" data-t="s2" data-d="-1" aria-label="Fewer games">−</button><input id="s2" type="number" min="0" max="9" inputmode="numeric"><button type="button" data-t="s2" data-d="1" aria-label="More games">+</button></div></div>
+    <p class="quick-l">Quick score</p>
+    <div class="quick" id="quick"></div>
+    <label class="chk"><input type="checkbox" id="tb"> Decided by tiebreak</label>
+    <div class="pinrow" id="pinrow" hidden><label for="pin">Club PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"><p>Asked once on each phone.</p></div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="acts"><button type="button" class="btn btn--quiet" id="clr">Clear result</button><button type="button" class="btn" id="cnl">Cancel</button><button type="submit" class="btn btn--primary">Save</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const G={
+  A:{label:'Group A (64 and under)',players:['Abuya','Mej. Suhaimi','Kol. Fuad','Kol. Amir','Bg. Adlan','Mahadi','Hj. Muda','Wan Darani','Husni','Amin']},
+  B:{label:'Group B (65 and over)',players:['President','Che Halim','Hj. Adani','Sadar','Hj. Shaari','Hj. Rizzo','Kol. Sam']}
+};
+const $=i=>document.getElementById(i);
+const LS='sstc-rr-matches';
+let tab='A',M={},db=null,fb=null,edit=null,local=false;
+try{const h=location.hash.slice(1);if(G[h])tab=h}catch(e){}
+
+const key=(g,i,j)=>`${g}_${Math.min(i,j)+1}_${Math.max(i,j)+1}`;
+const num=v=>{v=Number(v);return Number.isFinite(v)?v:0};
+function res(g,i,j){
+  const m=M[key(g,i,j)];if(!m)return null;
+  return i<j?{me:num(m.s1),op:num(m.s2),tb:!!m.tb}:{me:num(m.s2),op:num(m.s1),tb:!!m.tb};
+}
+
+function standings(g){
+  const P=G[g].players;
+  const R=P.map((n,i)=>({i,n,pl:0,w:0,l:0,gf:0,ga:0}));
+  for(let i=0;i<P.length;i++)for(let j=0;j<P.length;j++){
+    if(i===j)continue;const r=res(g,i,j);if(!r)continue;
+    const x=R[i];x.pl++;x.gf+=r.me;x.ga+=r.op;r.me>r.op?x.w++:x.l++;
+  }
+  R.forEach(r=>{r.p=r.w*2;r.d=r.gf-r.ga});
+  R.forEach(r=>{r.h=0;R.forEach(o=>{if(o!==r&&o.p===r.p){const x=res(g,r.i,o.i);if(x&&x.me>x.op)r.h++}})});
+  R.sort((a,b)=>b.p-a.p||b.h-a.h||b.d-a.d||b.gf-a.gf||a.i-b.i);
+  R.forEach((r,k)=>{const q=R[k-1];r.rk=q&&q.p===r.p&&q.h===r.h&&q.d===r.d&&q.gf===r.gf?q.rk:k+1});
+  return R;
+}
+const sgn=d=>d>0?'+'+d:d<0?'−'+(-d):'0';
+
+function render(){
+  const g=tab,P=G[g].players,n=P.length;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));
+  let done=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(M[key(g,i,j)])done++;
+  const tot=n*(n-1)/2;
+  $('pbar').style.transform=`scaleX(${done/tot})`;
+  $('ptxt').textContent=`${done} of ${tot} matches played`;
+  const S=standings(g);
+  // leader sheet
+  const top=S.filter(r=>r.pl&&r.rk===1);
+  $('lgrp').textContent=`Leading Group ${g}`;
+  if(!top.length){$('lname').textContent='No results yet';$('lpts').textContent='0';$('lrec').textContent='points'}
+  else{$('lname').textContent=top.map(r=>P[r.i]).join(' and ');const t=top[0];$('lpts').textContent=t.p;$('lrec').textContent=`points, ${t.w} won of ${t.pl} played`}
+  $('std').innerHTML=S.map(r=>`<tr><td>${r.pl?r.rk:''}</td><td>${P[r.i]}</td><td class="num">${r.pl}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num opt">${r.gf}–${r.ga}</td><td class="num">${sgn(r.d)}</td><td class="pts num">${r.p}</td></tr>`).join('');
+  const head=`<thead><tr><th><span class="visually-hidden">Player</span></th>${P.map((p,j)=>`<th scope="col"><b>${g}${j+1}</b>${p}</th>`).join('')}</tr></thead>`;
+  const body=P.map((p,i)=>`<tr><th scope="row"><small>${g}${i+1}</small>${p}</th>${P.map((q,j)=>{
+    if(i===j)return '<td class="x"></td>';
+    const r=res(g,i,j);
+    const lab=`${p} against ${q}`;
+    if(!r)return `<td><button data-i="${i}" data-j="${j}" aria-label="Enter score, ${lab}"><span class="add" aria-hidden="true">+</span></button></td>`;
+    const win=r.me>r.op;
+    return `<td class="${win?'w':'l'}"><button data-i="${i}" data-j="${j}" aria-label="${lab}, ${r.me} to ${r.op}${r.tb?' on tiebreak':''}, edit"><span class="pt">${win?2:0}</span><span class="sc">${r.me}–${r.op}${r.tb?'<span class="tb">TB</span>':''}</span></button></td>`;
+  }).join('')}</tr>`).join('');
+  $('grid').innerHTML=head+'<tbody>'+body+'</tbody>';
+}
+
+const QS=[[4,0],[4,1],[4,2],[4,3],[0,4],[1,4],[2,4],[3,4]];
+function fill(i,j){
+  const g=tab,P=G[g].players;edit={g,i,j};
+  const r=i===j?null:res(g,i,j);
+  $('p1').value=i;$('p2').value=j;
+  $('dt').textContent=i===j?'Pick two players':`${P[i]} against ${P[j]}`;
+  $('n1').textContent=P[i];$('n2').textContent=P[j];
+  $('s1').value=r?r.me:'';$('s2').value=r?r.op:'';$('tb').checked=r?r.tb:false;
+  $('clr').hidden=!r;$('err').textContent='';
+  const a=P[i].split(' ').pop(),b=P[j].split(' ').pop();
+  $('quick').innerHTML=QS.map(([x,y])=>`<button type="button" data-x="${x}" data-y="${y}" aria-pressed="${!!r&&r.me===x&&r.op===y}">${x}–${y}<small>${x>y?a:b} wins</small></button>`).join('');
+}
+function open(i,j){
+  const P=G[tab].players,o=P.map((p,k)=>`<option value="${k}">${tab}${k+1} ${p}</option>`).join('');
+  $('p1').innerHTML=o;$('p2').innerHTML=o;
+  if(i==null){ // first match not yet played
+    i=0;j=1;out:for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++)if(!M[key(tab,a,b)]){i=a;j=b;break out}
+  }
+  fill(i,j);
+  $('pinrow').hidden=!(fb&&!fb.unlocked);
+  $('dlg').showModal();
+}
+$('enter').addEventListener('click',()=>open());
+$('p1').addEventListener('change',()=>fill(+$('p1').value,+$('p2').value));
+$('p2').addEventListener('change',()=>fill(+$('p1').value,+$('p2').value));
+$('quick').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-x]');if(!b)return;
+  $('s1').value=b.dataset.x;$('s2').value=b.dataset.y;
+  $('tb').checked=Math.abs(b.dataset.x-b.dataset.y)===1&&Math.max(b.dataset.x,b.dataset.y)===4;
+  $('quick').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));
+  $('err').textContent='';
+});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)open(+b.dataset.i,+b.dataset.j)});
+document.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{
+  const t=$(b.dataset.t);t.value=Math.max(0,Math.min(9,num(t.value)+num(b.dataset.d)));
+}));
+$('cnl').addEventListener('click',()=>$('dlg').close());
+
+async function save(id,data){
+  if(!fb&&!local&&window.SSTC_FIREBASE&&window.SSTC_FIREBASE.apiKey)throw {msg:'Still connecting to the score sheet. Try again in a moment.'};
+  if(fb){
+    if(!fb.unlocked){
+      const pin=$('pin').value.trim();
+      if(!pin){$('pinrow').hidden=false;$('pin').focus();throw {msg:'Enter the club PIN to save scores.'}}
+      try{await fb.unlock(pin)}catch(e){throw {msg:'That PIN is not right. Ask the organiser.'}}
+      $('pinrow').hidden=true;$('pin').value='';
+    }
+    if(data)await fb.set(id,data);else await fb.del(id);
+    return;
+  }
+  if(db){if(data)await db.doc('matches/'+id).set(data);else await db.doc('matches/'+id).delete()}
+  else{if(data)M[id]=data;else delete M[id];try{localStorage.setItem(LS,JSON.stringify(M))}catch(e){}render()}
+}
+$('frm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const a=$('s1').value,b=$('s2').value;
+  if(a===''||b===''){$('err').textContent='Enter the games for both players.';return}
+  const x=num(a),y=num(b);
+  if(x===y){$('err').textContent='The score cannot be level: one player must win.';return}
+  const {g,i,j}=edit;
+  if(i===j){$('err').textContent='Pick two different players.';return}
+  const id=key(g,i,j),lo=i<j;
+  const data={id,g,a:Math.min(i,j)+1,b:Math.max(i,j)+1,s1:lo?x:y,s2:lo?y:x,tb:$('tb').checked,at:Date.now()};
+  try{await save(id,data);$('dlg').close()}catch(err){$('err').textContent=err&&err.msg||'Could not save: '+(err&&err.message||'please try again')}
+});
+$('clr').addEventListener('click',async()=>{
+  const {g,i,j}=edit;
+  try{await save(key(g,i,j),null);$('dlg').close()}catch(err){$('err').textContent=err&&err.msg||'Could not clear: '+(err&&err.message||'please try again')}
+});
+
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.g;try{history.replaceState(null,'','#'+tab)}catch(e){}render()}));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(G[h]){tab=h;render()}});
+
+$('copy').addEventListener('click',async()=>{
+  const g=tab,P=G[g].players;
+  const lines=standings(g).map(r=>`${r.pl?r.rk:'-'}. ${P[r.i]}: ${r.p} pts (${r.w}W ${r.l}L, ${r.d>0?'+':''}${r.d})`);
+  const txt=`*SSTC singles round robin, ${G[g].label}*\n`+lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied. Paste it into the group chat.'}catch(e){$('copied').textContent='The browser blocked copying.'}
+  setTimeout(()=>$('copied').textContent='',3000);
+});
+
+addEventListener('claude:export',e=>{
+  const rows=[];for(const g in G){standings(g).forEach(r=>rows.push({Group:G[g].label,Rank:r.pl?r.rk:'',Player:G[g].players[r.i],Played:r.pl,Won:r.w,Lost:r.l,Games:`${r.gf}-${r.ga}`,'+/-':r.d,Points:r.p}))}
+  e.detail.setRows('#std',rows);
+});
+
+render();
+
+function useLocal(msg){
+  local=true;try{M=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){M={}}
+  $('note').textContent=msg;render();
+}
+const FB=window.SSTC_FIREBASE;
+const take=docs=>{const n={};docs.forEach(([id,v])=>{id=v&&v.id||id;if(v&&/^[AB]_\d+_\d+$/.test(id))n[id]=v});M=n;$('note').textContent='';render()};
+const timer=setTimeout(()=>{if(!db&&!fb)useLocal('Could not reach the shared score sheet. Scores you enter now stay in this browser only.')},10000);
+
+// results from the paper sheets, 19 December 2026; loaded only by the button, once, into an empty sheet
+const SEED=[['A',1,4,4,2],['A',1,5,2,4],['A',2,6,1,4],['A',2,10,0,4],['A',4,6,3,4,1],['A',4,10,0,4],['A',5,6,2,4],['B',1,3,4,3,1],['B',2,4,0,4],['B',3,5,4,0],['B',4,5,4,1]];
+$('seed').addEventListener('click',async()=>{
+  if(!fb||Object.keys(M).length)return;
+  $('seed').disabled=true;
+  if(!fb.unlocked){open();$('err').textContent='Enter the club PIN, then press Load again.';$('pinrow').hidden=false;$('seed').disabled=false;return}
+  try{for(const [g,a,b,x,y,t] of SEED){const id=`${g}_${a}_${b}`;await fb.set(id,{id,g,a,b,s1:x,s2:y,tb:!!t,at:Date.now()})}$('seed').hidden=true}
+  catch(e){$('note').textContent='Could not load the results: '+(e&&e.message||'unknown error')}
+  $('seed').disabled=false;
+});
+
+async function startFirebase(){
+  const v='https://www.gstatic.com/firebasejs/13.4.0/';
+  const [A,F,U]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-firestore.js'),import(v+'firebase-auth.js')]);
+  const app=A.initializeApp(FB),fs=F.getFirestore(app),auth=U.getAuth(app);
+  const user=await new Promise((ok,no)=>{const off=U.onAuthStateChanged(auth,u=>{if(u){off();ok(u)}},no);U.signInAnonymously(auth).catch(no)});
+  const me=F.doc(fs,'unlock',user.uid);
+  let unlocked=false;try{unlocked=(await F.getDoc(me)).exists()}catch(e){}
+  fb={
+    get unlocked(){return unlocked},
+    unlock:async pin=>{await F.setDoc(me,{pin,at:Date.now()});unlocked=true},
+    set:(id,d)=>F.setDoc(F.doc(fs,'matches',id),d),
+    del:id=>F.deleteDoc(F.doc(fs,'matches',id))
+  };
+  F.onSnapshot(F.collection(fs,'matches'),{includeMetadataChanges:true},s=>{
+    clearTimeout(timer);
+    take(s.docs.map(x=>[x.id,x.data()]));
+    $('seed').hidden=!(s.empty&&!s.metadata.fromCache);
+  },err=>{clearTimeout(timer);$('note').textContent='Could not load scores: '+(err&&err.message||'unknown error')});
+}
+
+(async()=>{
+  if(FB&&FB.apiKey){
+    try{await startFirebase()}catch(e){clearTimeout(timer);useLocal('Could not connect to the shared score sheet ('+(e&&e.code||e&&e.message||'error')+'). Scores stay in this browser only.')}
+    return;
+  }
+  let d=null;try{d=await window.claude?.use?.('db')}catch(e){}
+  if(!d){clearTimeout(timer);if(!local)useLocal(window.claude?'Sign in to Claude to see and enter the shared scores. Until then, scores stay in this browser only.':'Shared scores are not connected yet. Scores stay in this browser only.');return}
+  db=d;
+  db.collection('matches').onSnapshot(s=>{
+    clearTimeout(timer);
+    take(s.docs.map(x=>[x.id,x.data()]));
+  },err=>{clearTimeout(timer);$('note').textContent='Could not load scores: '+(err&&err.message||'unknown error')});
+})();
+}
+</script>
+</body>
+</html>
