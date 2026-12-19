@@ -13,13 +13,13 @@
 <script src="supabase-config.js"></script>
 <style>
 /* Hallmark · shape: app screen · genre: playful · theme: Paste-up (deal 2/3, seed tennis-club-community-singles-3666·072b7971·2026-12-19·r0) · redesign: full
- * nav: kept (group tabs, no shell) · signature: the fluorescent leader sheet pinned to the clubhouse board · states: loading, empty, error, full, offline · pasteup: kraft (light), black wall (dark)
+ * nav: kept (group tabs, no shell) · signature: the fluorescent leader sheet pinned to the clubhouse board · states: loading, empty, error, full, offline · pasteup: black wall (both modes, so the yellow club logo reads)
  * axes: mid/display-condensed/chromatic-yellow · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the results grid is wide for ten players; it scrolls inside its own sheet with a sticky name column */
 
 /* tokens (Paste-up, app scale) */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
   --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.44rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem; --text-poster: 4.5rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -30,21 +30,15 @@
   --color-paper: oklch(73% 0.068 70); --color-paper-2: oklch(66% 0.072 68); --color-paper-3: oklch(97% 0.008 90);
   --color-ink: oklch(17% 0.01 60); --color-ink-2: oklch(24% 0.014 60); --color-muted: oklch(40% 0.026 62);
   --color-rule: oklch(50% 0.055 68); --color-rule-2: oklch(84% 0.012 85); --color-loss: oklch(93% 0.01 85);
-  --color-accent: oklch(93% 0.2 112); --color-accent-ink: oklch(17% 0.01 60); --color-focus: oklch(17% 0.01 60);
-  --color-board: var(--color-paper); --color-board-ink: var(--color-ink); --color-offset: var(--color-ink); --color-scrim: oklch(17% 0.01 60 / 0.55);
-  --color-logo-edge: oklch(30% 0.02 60); --color-logo: oklch(90% 0.18 103); --color-ball-hi: oklch(95% 0.2 118); --color-ball-lo: oklch(80% 0.19 120); --color-seam: oklch(97% 0.005 90);
+  --color-accent: oklch(93% 0.2 112); --color-accent-ink: oklch(17% 0.01 60); --color-focus: oklch(94% 0.012 90);
+  --color-board: oklch(21% 0.012 60); --color-board-ink: oklch(94% 0.012 90); --color-board-muted: oklch(70% 0.015 80); --color-offset: oklch(73% 0.068 70); --color-scrim: oklch(17% 0.01 60 / 0.55);
+  --color-logo: oklch(90% 0.18 103); --color-ball-hi: oklch(95% 0.2 118); --color-ball-lo: oklch(80% 0.19 120); --color-seam: oklch(97% 0.005 90);
   --font-display: "League Gothic", Impact, sans-serif; --font-body: "Newsreader", Georgia, serif;
   --radius-card: 0; --rule-hair: 1px;
   --shadow-card: 0 1px 0 oklch(18% 0.01 60 / 0.2), 0 4px 10px oklch(18% 0.01 60 / 0.12);
   --shadow-sheet: 0 14px 30px oklch(18% 0.01 60 / 0.26), 0 2px 4px oklch(18% 0.01 60 / 0.14);
   --tracking-display: 0.01em;
 }
-:root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: dark; --color-board: oklch(21% 0.012 60); --color-board-ink: oklch(94% 0.012 90); --color-offset: oklch(73% 0.068 70); --color-focus: oklch(94% 0.012 90); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) { --color-board: oklch(21% 0.012 60); --color-board-ink: oklch(94% 0.012 90); --color-offset: oklch(73% 0.068 70); --color-focus: oklch(94% 0.012 90); }
-}
-
 /* base */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html, body { overflow-x: clip; }
@@ -65,12 +59,11 @@ button, input { font: inherit; }
 
 /* board texture */
 .fibre { position: relative; isolation: isolate; }
-.fibre::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.5; mix-blend-mode: multiply; pointer-events: none;
+.fibre::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.16; mix-blend-mode: screen; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.03' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.45 0 0 0 0 0.3 0 0 0 0.28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"); }
-:root[data-theme=dark] .fibre::before { opacity: 0.35; mix-blend-mode: screen; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .fibre::before { opacity: 0.35; mix-blend-mode: screen; } }
 
 /* sheets */
+.sheet, dialog, .note { color-scheme: light; }
 .sheet { background: var(--color-paper-3); color: var(--color-ink); box-shadow: var(--shadow-sheet); border-radius: var(--radius-card); }
 .sheet--fluoro { background: var(--color-accent); color: var(--color-accent-ink); }
 
@@ -90,7 +83,7 @@ button, input { font: inherit; }
 .head .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl) var(--gap-columns); align-items: center; }
 .when { margin-top: var(--space-md); max-width: 44ch; }
 .brand { display: flex; align-items: center; gap: var(--space-lg); }
-.logo { flex: none; width: 10.5rem; height: 10.5rem; filter: drop-shadow(0 0 0.5px var(--color-logo-edge)) drop-shadow(0 0 0.5px var(--color-logo-edge)) drop-shadow(0 1px 0 var(--color-logo-edge)); }
+.logo { flex: none; width: 11rem; height: 11rem; }
 .logo-ring { fill: none; stroke: var(--color-logo); stroke-width: 4; }
 .logo-t { fill: var(--color-logo); font-family: var(--font-display); letter-spacing: 0.02em; stroke: var(--color-logo); stroke-width: 1.5; }
 .logo-s { fill: var(--color-logo); }
@@ -100,7 +93,9 @@ button, input { font: inherit; }
 .tabs button { flex-direction: column; align-items: flex-start; gap: 0; padding: var(--space-xs) var(--space-md); min-width: 9.5rem; }
 .tabs button strong { font: 400 var(--text-2xl)/1 var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); }
 .tabs button span { font-size: var(--text-sm); }
-.tabs button[aria-selected=true] { background: var(--color-ink); color: var(--color-paper-3); }
+.tabs button[aria-selected=false] { background: transparent; color: var(--color-board-ink); box-shadow: inset 0 0 0 1px var(--color-board-muted); }
+.tabs button[aria-selected=false]:hover { translate: none; box-shadow: inset 0 0 0 2px var(--color-board-ink); }
+.tabs button[aria-selected=true] { background: var(--color-paper-3); color: var(--color-ink); }
 
 .lead-sheet { padding: var(--space-lg); rotate: 1.5deg; justify-self: end; width: min(100%, 26rem); }
 .lead-sheet p { font-weight: 500; }
