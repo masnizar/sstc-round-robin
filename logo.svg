@@ -6,8 +6,7 @@
           <path id="arcBot" d="M 26,200 A 174,174 0 0 0 374,200"/>
           <path id="star" d="M0,-10 L2.9,-3.1 10,-3.1 4.3,1.4 6.2,8.5 0,4.3 -6.2,8.5 -4.3,1.4 -10,-3.1 -2.9,-3.1Z"/>
         </defs>
-        <circle cx="200" cy="200" r="198" fill="#46484c"/>
-        <circle cx="200" cy="200" r="188" fill="none" stroke="#f2e21e" stroke-width="4"/>
+                <circle cx="200" cy="200" r="188" fill="none" stroke="#f2e21e" stroke-width="4"/>
         <circle cx="200" cy="178" r="78" fill="url(#ball)"/>
         <path d="M150,118 C182,150 186,206 150,240" fill="none" stroke="#f4f3ef" stroke-width="7" stroke-linecap="round"/>
         <path d="M252,116 C222,150 220,206 254,238" fill="none" stroke="#f4f3ef" stroke-width="7" stroke-linecap="round"/>

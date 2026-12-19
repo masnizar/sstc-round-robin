@@ -32,7 +32,7 @@
   --color-rule: oklch(50% 0.055 68); --color-rule-2: oklch(84% 0.012 85); --color-loss: oklch(93% 0.01 85);
   --color-accent: oklch(93% 0.2 112); --color-accent-ink: oklch(17% 0.01 60); --color-focus: oklch(17% 0.01 60);
   --color-board: var(--color-paper); --color-board-ink: var(--color-ink); --color-offset: var(--color-ink); --color-scrim: oklch(17% 0.01 60 / 0.55);
-  --color-logo-bg: oklch(36% 0.005 250); --color-logo: oklch(90% 0.18 103); --color-ball-hi: oklch(95% 0.2 118); --color-ball-lo: oklch(80% 0.19 120); --color-seam: oklch(97% 0.005 90);
+  --color-logo-edge: oklch(30% 0.02 60); --color-logo: oklch(90% 0.18 103); --color-ball-hi: oklch(95% 0.2 118); --color-ball-lo: oklch(80% 0.19 120); --color-seam: oklch(97% 0.005 90);
   --font-display: "League Gothic", Impact, sans-serif; --font-body: "Newsreader", Georgia, serif;
   --radius-card: 0; --rule-hair: 1px;
   --shadow-card: 0 1px 0 oklch(18% 0.01 60 / 0.2), 0 4px 10px oklch(18% 0.01 60 / 0.12);
@@ -90,8 +90,7 @@ button, input { font: inherit; }
 .head .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl) var(--gap-columns); align-items: center; }
 .when { margin-top: var(--space-md); max-width: 44ch; }
 .brand { display: flex; align-items: center; gap: var(--space-lg); }
-.logo { flex: none; width: 10.5rem; height: 10.5rem; filter: drop-shadow(0 6px 10px oklch(18% 0.01 60 / 0.3)); }
-.logo-bg { fill: var(--color-logo-bg); }
+.logo { flex: none; width: 10.5rem; height: 10.5rem; filter: drop-shadow(0 0 0.5px var(--color-logo-edge)) drop-shadow(0 0 0.5px var(--color-logo-edge)) drop-shadow(0 1px 0 var(--color-logo-edge)); }
 .logo-ring { fill: none; stroke: var(--color-logo); stroke-width: 4; }
 .logo-t { fill: var(--color-logo); font-family: var(--font-display); letter-spacing: 0.02em; stroke: var(--color-logo); stroke-width: 1.5; }
 .logo-s { fill: var(--color-logo); }
@@ -236,7 +235,6 @@ dialog h2 { font-size: var(--text-3xl); margin-bottom: var(--space-md); }
           <path id="arcBot" d="M 26,200 A 174,174 0 0 0 374,200"/>
           <path id="star" d="M0,-10 L2.9,-3.1 10,-3.1 4.3,1.4 6.2,8.5 0,4.3 -6.2,8.5 -4.3,1.4 -10,-3.1 -2.9,-3.1Z"/>
         </defs>
-        <circle cx="200" cy="200" r="198" class="logo-bg"/>
         <circle cx="200" cy="200" r="188" class="logo-ring"/>
         <circle cx="200" cy="178" r="78" fill="url(#ball)"/>
         <path d="M150,118 C182,150 186,206 150,240" class="seam"/>
