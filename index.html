@@ -354,7 +354,7 @@ function render(){
   $('lgrp').textContent=`Leading Group ${g}`;
   if(!top.length){$('lname').textContent='No results yet';$('lpts').textContent='0';$('lrec').textContent='points'}
   else{$('lname').textContent=top.map(r=>P[r.i]).join(' and ');const t=top[0];$('lpts').textContent=t.p;$('lrec').textContent=`points, ${t.w} won of ${t.pl} played`}
-  $('std').innerHTML=S.map(r=>`<tr class="${r.pl&&r.rk===1?'top':''}"><td>${r.pl?r.rk:''}</td><td>${P[r.i]}</td><td class="num">${r.pl}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num opt">${r.gf}–${r.ga}</td><td class="num">${sgn(r.d)}</td><td class="pts num">${r.p}</td></tr>`).join('');
+  $('std').innerHTML=S.map((r,k)=>`<tr class="${r.pl&&r.rk===1?'top':''}"><td>${k+1}</td><td>${P[r.i]}</td><td class="num">${r.pl}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num opt">${r.gf}–${r.ga}</td><td class="num">${sgn(r.d)}</td><td class="pts num">${r.p}</td></tr>`).join('');
   const head=`<thead><tr><th><span class="visually-hidden">Player</span></th>${P.map((p,j)=>`<th scope="col"><b>${g}${j+1}</b>${p}</th>`).join('')}</tr></thead>`;
   const body=P.map((p,i)=>`<tr><th scope="row"><small>${g}${i+1}</small>${p}</th>${P.map((q,j)=>{
     if(i===j)return '<td class="x"></td>';
@@ -443,14 +443,14 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(G[h]){tab=h
 
 $('copy').addEventListener('click',async()=>{
   const g=tab,P=G[g].players;
-  const lines=standings(g).map(r=>`${r.pl?r.rk:'-'}. ${P[r.i]}: ${r.p} pts (${r.w}W ${r.l}L, ${r.d>0?'+':''}${r.d})`);
+  const lines=standings(g).map((r,k)=>`${k+1}. ${P[r.i]}: ${r.p} pts (${r.w}W ${r.l}L, ${r.d>0?'+':''}${r.d})`);
   const txt=`*SSTC singles round robin, ${G[g].label}*\n`+lines.join('\n');
   try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied. Paste it into the group chat.'}catch(e){$('copied').textContent='The browser blocked copying.'}
   setTimeout(()=>$('copied').textContent='',3000);
 });
 
 addEventListener('claude:export',e=>{
-  const rows=[];for(const g in G){standings(g).forEach(r=>rows.push({Group:G[g].label,Rank:r.pl?r.rk:'',Player:G[g].players[r.i],Played:r.pl,Won:r.w,Lost:r.l,Games:`${r.gf}-${r.ga}`,'+/-':r.d,Points:r.p}))}
+  const rows=[];for(const g in G){standings(g).forEach((r,k)=>rows.push({Group:G[g].label,Rank:k+1,Player:G[g].players[r.i],Played:r.pl,Won:r.w,Lost:r.l,Games:`${r.gf}-${r.ga}`,'+/-':r.d,Points:r.p}))}
   e.detail.setRows('#std',rows);
 });
 
