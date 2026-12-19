@@ -14,45 +14,40 @@ Tap a cell in the results grid, or press **Enter a score**, to record a match. S
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole page: layout, scoring and storage |
-| `firebase-config.js` | Your Firebase web config (empty until you set it up) |
-| `firestore.rules` | Database rules: everyone reads, only phones with the club PIN write |
+| `supabase-config.js` | Your Supabase project URL and public key (empty until you set it up) |
+| `supabase-setup.sql` | Creates the results table, the club PIN and the save functions |
 
-The page saves scores in Firebase when `firebase-config.js` is filled in. Without it, each browser keeps its own scores.
+The page saves scores in Supabase when `supabase-config.js` is filled in. Without it, each browser keeps its own scores.
 
-## Set up the shared score sheet (once, about 10 minutes)
+## Set up the shared score sheet (once, about 10 minutes, free)
 
-1. Go to <https://console.firebase.google.com>. Choose **Create a project** and name it, for example `sstc-round-robin`. You can turn Google Analytics off.
-2. Turn on anonymous sign-in. Open **Build > Authentication > Get started > Sign-in method**, then enable **Anonymous**.
-3. Create the database. Open **Build > Firestore Database > Create database**, pick a location near you (for example `asia-southeast1`, Singapore), and start in **production mode**.
-4. Add the rules. In Firestore, open the **Rules** tab, replace everything with the contents of `firestore.rules`, and press **Publish**.
-5. Set the club PIN. In Firestore, open the **Data** tab and choose **Start collection**:
-   - Collection ID: `config`
-   - Document ID: `secret`
-   - Field: `pin`, type **string**, value: your PIN, for example `2627`
-6. Register the web app. Open **Project settings** (the gear icon) > **Your apps**, click the web icon `</>`, and give it a name. Copy the `firebaseConfig` values into `firebase-config.js`:
+1. Go to <https://supabase.com>, choose **Start your project**, and sign in with GitHub.
+2. Create a new project. Pick any name (for example `sstc-round-robin`), set a database password and keep it somewhere safe, pick the region **Southeast Asia (Singapore)**, and stay on the **Free** plan.
+3. Open **SQL Editor** and choose **New query**. Paste all of `supabase-setup.sql`, replace `CHANGE-ME` with your club PIN, and press **Run**.
+4. Open **Project Settings > API Keys** (and **Data API** for the URL). Copy the **Project URL** and the **publishable** key (older projects call it the **anon public** key) into `supabase-config.js`:
 
    ```js
-   window.SSTC_FIREBASE = {
-     apiKey: "…",
-     authDomain: "….firebaseapp.com",
-     projectId: "…",
-     appId: "…"
+   window.SSTC_SUPABASE = {
+     url: "https://….supabase.co",
+     key: "sb_publishable_…"
    };
    ```
 
-7. Allow the website. Go to **Authentication > Settings > Authorized domains** and add `masnizar.github.io`.
-8. Commit and push `firebase-config.js`, then open the site.
-9. Load the existing results. On first open the sheet is empty, and a **Load the 11 results from the paper sheets** button appears. Press it and enter the PIN.
+   Never use the **secret** or **service_role** key here.
+5. Commit and push `supabase-config.js`, then open the site.
+6. Load the existing results. On first open the sheet is empty, and a **Load the 11 results from the paper sheets** button appears. Press it and enter the PIN.
 
-The Firebase config values are not secret: they only identify the project. Writing is protected by the rules and the PIN, and the PIN is never shown to visitors.
+The URL and the publishable key are not secret: visitors can only read results. Saving needs the PIN, and the PIN is checked inside the database and never sent to visitors.
+
+A free Supabase project pauses after 7 days with no visits. Open the dashboard and press **Restore** if that happens.
 
 ## Entering scores from a phone
 
 1. Open the site and press **Enter a score**.
 2. Pick the player and the opponent.
 3. Tap a quick score (4–0 … 3–4) or set the games with − and +. A 4–3 score ticks tiebreak automatically.
-4. Press **Save**. The first save on each phone asks for the club PIN.
+4. Press **Save**. The first save on each phone asks for the club PIN, and the phone remembers it.
 
 ## Change the PIN
 
-Edit `config/secret` → `pin` in the Firebase console. Phones that already entered the old PIN stay unlocked. To lock them out, delete the documents in the `unlock` collection.
+In **SQL Editor** run `update private.settings set pin = 'NEW-PIN';`. Phones with the old PIN are asked for the new one at their next save.
