@@ -6,6 +6,7 @@
 <title>SSTC singles round robin</title>
 <meta name="claude:search" content="Live score sheet for a tennis club singles round-robin with two age groups. Tap a cell in the head-to-head grid to enter a match score; points, game difference and ranking update automatically for everyone. Styled like a clubhouse noticeboard: kraft board, white copy-paper sheets and one fluorescent ball-yellow sheet naming the group leader, like a league table or tournament draw sheet.">
 <meta name="description" content="Live results grid and standings for the SSTC singles round robin, Group A (64 and under) and Group B (65 and over).">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
@@ -31,6 +32,7 @@
   --color-rule: oklch(50% 0.055 68); --color-rule-2: oklch(84% 0.012 85); --color-loss: oklch(93% 0.01 85);
   --color-accent: oklch(93% 0.2 112); --color-accent-ink: oklch(17% 0.01 60); --color-focus: oklch(17% 0.01 60);
   --color-board: var(--color-paper); --color-board-ink: var(--color-ink); --color-offset: var(--color-ink); --color-scrim: oklch(17% 0.01 60 / 0.55);
+  --color-logo-bg: oklch(36% 0.005 250); --color-logo: oklch(90% 0.18 103); --color-ball-hi: oklch(95% 0.2 118); --color-ball-lo: oklch(80% 0.19 120); --color-seam: oklch(97% 0.005 90);
   --font-display: "League Gothic", Impact, sans-serif; --font-body: "Newsreader", Georgia, serif;
   --radius-card: 0; --rule-hair: 1px;
   --shadow-card: 0 1px 0 oklch(18% 0.01 60 / 0.2), 0 4px 10px oklch(18% 0.01 60 / 0.12);
@@ -86,7 +88,15 @@ button, input { font: inherit; }
 /* board head */
 .head { padding-block: var(--space-xl) var(--space-2xl); }
 .head .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl) var(--gap-columns); align-items: center; }
-.when { margin-top: var(--space-md); max-width: 40ch; }
+.when { margin-top: var(--space-md); max-width: 44ch; }
+.brand { display: flex; align-items: center; gap: var(--space-lg); }
+.logo { flex: none; width: 10.5rem; height: 10.5rem; filter: drop-shadow(0 6px 10px oklch(18% 0.01 60 / 0.3)); }
+.logo-bg { fill: var(--color-logo-bg); }
+.logo-ring { fill: none; stroke: var(--color-logo); stroke-width: 4; }
+.logo-t { fill: var(--color-logo); font-family: var(--font-display); letter-spacing: 0.02em; stroke: var(--color-logo); stroke-width: 1.5; }
+.logo-s { fill: var(--color-logo); }
+.ball-hi { stop-color: var(--color-ball-hi); } .ball-lo { stop-color: var(--color-ball-lo); }
+.seam { fill: none; stroke: var(--color-seam); stroke-width: 7; stroke-linecap: round; }
 .tabs { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-lg); }
 .tabs button { flex-direction: column; align-items: flex-start; gap: 0; padding: var(--space-xs) var(--space-md); min-width: 9.5rem; }
 .tabs button strong { font: 400 var(--text-2xl)/1 var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); }
@@ -193,6 +203,8 @@ dialog h2 { font-size: var(--text-3xl); margin-bottom: var(--space-md); }
 }
 @media (max-width: 40rem) {
   :root { --gutter: 16px; --text-poster: 3rem; --text-3xl: 2rem; }
+  .brand { gap: var(--space-md); }
+  .logo { width: 6.5rem; height: 6.5rem; }
   body { font-size: var(--text-md); }
   .std-sheet { padding-inline: var(--space-sm); }
   .std th, .std td { padding-inline: var(--space-2xs); font-size: var(--text-sm); }
@@ -215,8 +227,33 @@ dialog h2 { font-size: var(--text-3xl); margin-bottom: var(--space-md); }
 <header class="head fibre">
   <div class="wrap">
     <div>
+      <div class="brand">
+      <svg class="logo" viewBox="0 0 400 400" role="img" aria-labelledby="logoT">
+        <title id="logoT">Sunday Star Tennis Club, Kuala Lumpur</title>
+        <defs>
+          <radialGradient id="ball" cx="38%" cy="34%" r="70%"><stop offset="0" class="ball-hi"/><stop offset="1" class="ball-lo"/></radialGradient>
+          <path id="arcTop" d="M 62,200 A 138,138 0 0 1 338,200"/>
+          <path id="arcBot" d="M 26,200 A 174,174 0 0 0 374,200"/>
+          <path id="star" d="M0,-10 L2.9,-3.1 10,-3.1 4.3,1.4 6.2,8.5 0,4.3 -6.2,8.5 -4.3,1.4 -10,-3.1 -2.9,-3.1Z"/>
+        </defs>
+        <circle cx="200" cy="200" r="198" class="logo-bg"/>
+        <circle cx="200" cy="200" r="188" class="logo-ring"/>
+        <circle cx="200" cy="178" r="78" fill="url(#ball)"/>
+        <path d="M150,118 C182,150 186,206 150,240" class="seam"/>
+        <path d="M252,116 C222,150 220,206 254,238" class="seam"/>
+        <text class="logo-t" font-size="50"><textPath href="#arcTop" startOffset="50%" text-anchor="middle" textLength="400" lengthAdjust="spacingAndGlyphs">SUNDAY STAR TENNIS CLUB</textPath></text>
+        <text class="logo-t" font-size="58" x="200" y="306" text-anchor="middle" textLength="112" lengthAdjust="spacingAndGlyphs">SSTC</text>
+        <text class="logo-t" font-size="50"><textPath href="#arcBot" startOffset="50%" text-anchor="middle" textLength="270" lengthAdjust="spacingAndGlyphs">KUALA LUMPUR</textPath></text>
+        <use href="#star" class="logo-s" transform="translate(70,214) scale(1.6)"/>
+        <use href="#star" class="logo-s" transform="translate(330,214) scale(1.6)"/>
+        <use href="#star" class="logo-s" transform="translate(96,262) scale(1.3)"/>
+        <use href="#star" class="logo-s" transform="translate(304,262) scale(1.3)"/>
+        <use href="#star" class="logo-s" transform="translate(128,292)"/>
+        <use href="#star" class="logo-s" transform="translate(272,292)"/>
+      </svg>
       <h1>SSTC singles round robin</h1>
-      <p class="when">19 December 2026 to 17 January 2027. A win earns 2 points, a loss none.</p>
+      </div>
+      <p class="when">Sunday Star Tennis Club, Kuala Lumpur. 19 December 2026 to 17 January 2027. A win earns 2 points, a loss none.</p>
       <div class="tabs" role="tablist" aria-label="Group">
         <button class="btn" role="tab" id="tA" data-g="A"><strong>Group A</strong><span>64 and under</span></button>
         <button class="btn" role="tab" id="tB" data-g="B"><strong>Group B</strong><span>65 and over</span></button>
