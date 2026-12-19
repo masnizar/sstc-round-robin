@@ -17,6 +17,8 @@ create table if not exists public.matches (
 alter table public.matches enable row level security;
 drop policy if exists "everyone reads results" on public.matches;
 create policy "everyone reads results" on public.matches for select using (true);
+revoke insert, update, delete on public.matches from anon, authenticated;
+grant select on public.matches to anon, authenticated;
 
 -- The club PIN lives in a schema the website cannot see.
 create schema if not exists private;
