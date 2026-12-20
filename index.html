@@ -84,6 +84,8 @@ button, input, select { font: inherit; }
 .seam { fill: none; stroke: var(--color-seam); stroke-width: 7; stroke-linecap: round; }
 .club { font: 500 var(--text-sm)/1.3 var(--font-body); color: var(--color-on-ink-muted); margin-bottom: var(--space-2xs); }
 .when { margin-top: var(--space-xs); color: var(--color-on-ink-muted); }
+.upd { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-on-ink-muted); }
+.upd:empty { display: none; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-top: var(--space-lg); }
 .tabs { display: inline-flex; border: var(--rule-hair) solid var(--color-on-ink-rule); border-radius: var(--radius); padding: var(--space-2xs); gap: var(--space-2xs); }
 .tabs button { display: grid; justify-items: start; gap: 0; min-height: 44px; padding: var(--space-2xs) var(--space-md); border: 0; border-radius: 2px; background: transparent; color: var(--color-on-ink); cursor: pointer; text-align: left; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
@@ -256,6 +258,7 @@ dialog h2 { font-size: var(--text-2xl); margin-bottom: var(--space-md); }
           <p class="club">Sunday Star Tennis Club, Kuala Lumpur</p>
           <h1>Singles round robin</h1>
           <p class="when">19 December 2026 to 17 January 2027</p>
+          <p class="upd" id="upd"></p>
         </div>
       </div>
       <div class="controls">
@@ -356,6 +359,7 @@ function render(){
   let done=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(M[key(g,i,j)])done++;
   const tot=n*(n-1)/2;
   $('pbar').style.transform=`scaleX(${done/tot})`;
+  {const t=Math.max(0,...Object.values(M).map(m=>Number(m&&m.at)||0));$('upd').textContent=t?'Results updated '+new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'}):''}
   $('fdone').textContent=done;$('ftot').textContent=tot;$('fleft').textContent=tot-done;$('fplayers').textContent=n;
   const S=standings(g);
   // leader sheet
